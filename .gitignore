@@ -1,0 +1,26 @@
+# SkillSignal .gitignore — repository is code, SQL, and docs only.
+# ALL data (raw payloads, processed, test outputs) lives in Unity Catalog tables,
+# never in this repository.
+
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+
+# Never commit secrets or environment files
+.env
+.env.*
+*.pem
+
+# Never commit local data exports or logs
+*.csv
+*.jsonl
+*.parquet
+*.log
+
+# Editor / OS noise
+.DS_Store
