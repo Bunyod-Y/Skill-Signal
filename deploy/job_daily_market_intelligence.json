@@ -1,0 +1,117 @@
+{
+  "name": "SkillSignal - Daily Market Intelligence",
+  "max_concurrent_runs": 1,
+  "schedule": {
+    "quartz_cron_expression": "0 0 3 * * ?",
+    "timezone_id": "Asia/Tashkent",
+    "pause_status": "PAUSED"
+  },
+  "parameters": [
+    {"name": "environment", "default": "prod"},
+    {"name": "execution_mode", "default": "reprocess_existing"},
+    {"name": "sources", "default": "adzuna,remotive"},
+    {"name": "processing_date", "default": ""},
+    {"name": "allow_external_calls", "default": "false"},
+    {"name": "snapshot_id", "default": ""}
+  ],
+  "environments": [
+    {"environment_key": "skillsignal-default", "spec": {"environment_version": "6", "dependencies": ["requests"]}}
+  ],
+  "tasks": [
+    {
+      "task_key": "preflight_validation",
+      "environment_key": "skillsignal-default",
+      "spark_python_task": {
+        "python_file": "/Workspace/Users/bunyodyokubov3102@gmail.com/skill-signal/jobs/preflight_validation.py",
+        "parameters": [
+          "pipeline_run_id=pipeline-{{job.run_id}}",
+          "job_run_id={{job.run_id}}",
+          "environment={{job.parameters.environment}}",
+          "execution_mode={{job.parameters.execution_mode}}",
+          "sources={{job.parameters.sources}}",
+          "processing_date={{job.parameters.processing_date}}",
+          "allow_external_calls={{job.parameters.allow_external_calls}}",
+          "snapshot_id={{job.parameters.snapshot_id}}"
+        ]
+      }
+    },
+    {
+      "task_key": "bronze_ingestion",
+      "depends_on": [{"task_key": "preflight_validation"}],
+      "environment_key": "skillsignal-default",
+      "spark_python_task": {
+        "python_file": "/Workspace/Users/bunyodyokubov3102@gmail.com/skill-signal/jobs/bronze_ingestion.py",
+        "parameters": [
+          "pipeline_run_id=pipeline-{{job.run_id}}",
+          "job_run_id={{job.run_id}}",
+          "environment={{job.parameters.environment}}",
+          "execution_mode={{job.parameters.execution_mode}}",
+          "sources={{job.parameters.sources}}",
+          "processing_date={{job.parameters.processing_date}}",
+          "allow_external_calls={{job.parameters.allow_external_calls}}",
+          "snapshot_id={{job.parameters.snapshot_id}}"
+        ]
+      }
+    },
+    {
+      "task_key": "silver_processing",
+      "depends_on": [{"task_key": "bronze_ingestion"}],
+      "environment_key": "skillsignal-default",
+      "spark_python_task": {
+        "python_file": "/Workspace/Users/bunyodyokubov3102@gmail.com/skill-signal/jobs/silver_processing.py",
+        "parameters": [
+          "pipeline_run_id=pipeline-{{job.run_id}}",
+          "job_run_id={{job.run_id}}",
+          "environment={{job.parameters.environment}}",
+          "execution_mode={{job.parameters.execution_mode}}",
+          "sources={{job.parameters.sources}}",
+          "processing_date={{job.parameters.processing_date}}",
+          "allow_external_calls={{job.parameters.allow_external_calls}}",
+          "snapshot_id={{job.parameters.snapshot_id}}"
+        ]
+      }
+    },
+    {
+      "task_key": "gold_publication",
+      "depends_on": [{"task_key": "silver_processing"}],
+      "environment_key": "skillsignal-default",
+      "spark_python_task": {
+        "python_file": "/Workspace/Users/bunyodyokubov3102@gmail.com/skill-signal/jobs/gold_publication.py",
+        "parameters": [
+          "pipeline_run_id=pipeline-{{job.run_id}}",
+          "job_run_id={{job.run_id}}",
+          "environment={{job.parameters.environment}}",
+          "execution_mode={{job.parameters.execution_mode}}",
+          "sources={{job.parameters.sources}}",
+          "processing_date={{job.parameters.processing_date}}",
+          "allow_external_calls={{job.parameters.allow_external_calls}}",
+          "snapshot_id={{job.parameters.snapshot_id}}"
+        ]
+      }
+    },
+    {
+      "task_key": "run_finalization",
+      "depends_on": [
+        {"task_key": "preflight_validation"},
+        {"task_key": "bronze_ingestion"},
+        {"task_key": "silver_processing"},
+        {"task_key": "gold_publication"}
+      ],
+      "run_if": "ALL_DONE",
+      "environment_key": "skillsignal-default",
+      "spark_python_task": {
+        "python_file": "/Workspace/Users/bunyodyokubov3102@gmail.com/skill-signal/jobs/run_finalization.py",
+        "parameters": [
+          "pipeline_run_id=pipeline-{{job.run_id}}",
+          "job_run_id={{job.run_id}}",
+          "environment={{job.parameters.environment}}",
+          "execution_mode={{job.parameters.execution_mode}}",
+          "sources={{job.parameters.sources}}",
+          "processing_date={{job.parameters.processing_date}}",
+          "allow_external_calls={{job.parameters.allow_external_calls}}",
+          "snapshot_id={{job.parameters.snapshot_id}}"
+        ]
+      }
+    }
+  ]
+}
