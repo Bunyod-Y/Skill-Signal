@@ -1,0 +1,10 @@
+# SkillSignal app runtime configuration (Databricks Apps)
+command:
+  - streamlit
+  - run
+  - app.py
+env:
+  - name: DATABRICKS_HTTP_PATH
+    value: /sql/1.0/warehouses/b1f137be511490e8
+  - name: STREAMLIT_GATHER_USAGE_STATS
+    value: "false"
