@@ -69,7 +69,7 @@ The harness runs unmodified APP-A, APP-C and APP-D functions from the repository
 
 - React 19, strict TypeScript, Tailwind v4 tokens, local Inter, Lucide, Devicon and Simple Icons. The custom components use Radix primitives directly for dialogs and selectors. Recharts renders publication trends and distributions. Accessible links render the horizontal ranking bars. TanStack Table renders source coverage. Motion respects reduced motion.
 - The UI requests /api/snapshot once per browser load. The server resolves the current published pointer and issues an opaque one-hour handle. All other endpoints require that handle in X-Snapshot. A restart, eviction or expired handle returns 409 and asks for a refresh. Use a single process and replica. TanStack Query caches by handle and route. The bounded server cache uses SQL and bound values, including snapshot ID, for five minutes. A new browser load resolves the pointer again.
-- GET endpoints include /api/summary, /api/analytics, /api/jobs, /api/cities, /api/salaries, /api/limitations and /api/comparison. The query layer reuses [MVP builders](../app/queries.py), with additional fixed SQL for grouped counts, literal substring search, deterministic sorting, and verified benchmarks. Browser input cannot specify SQL, a table, or a snapshot ID. Job results default to 15 with a maximum of 50 per request.
+- GET endpoints include /api/summary, /api/analytics, /api/jobs, /api/cities, /api/salaries, /api/limitations and /api/comparison. The v2 runtime bundles the [Gold query builders](gold_queries.py) it uses from the [MVP](../app/queries.py), with additional fixed SQL for grouped counts, literal substring search, deterministic sorting, and verified benchmarks. Browser input cannot specify SQL, a table, or a snapshot ID. Job results default to 15 with a maximum of 50 per request.
 - Each explorer row represents one distinct observed posting. Employer totals count distinct normalized names across sources. Demand divides mentions by all observed postings in the snapshot or dimension, including unmatched postings. Role and country selectors count the intersection from aggregate groups. Top skills remain snapshot-wide. Display names and categories follow the dictionary seed in [01_infrastructure_setup.sql](../sql/01_infrastructure_setup.sql). New keys fall back to Other until mapped.
 - Disclosure and prediction counts include classified ranges. Comparisons group only disclosed, valid, verified amounts by currency, pay period, country and role. Invalid ranges stay flagged, with amounts hidden. A source posting can expire. No source descriptions, raw payloads, or company artwork are synthesized for the production interface.
 
@@ -81,7 +81,7 @@ The SDK uses [app authorization](https://docs.databricks.com/aws/en/dev-tools/da
 
 ## Migration and rollback
 
-1. Build and test locally, then run `.venv\Scripts\python stage.py`. It prints a fresh local release folder containing app.yaml, the production requirements, Python server, Gold access, the two unchanged MVP builder/config modules under legacy/, and dist/. It performs no upload.
+1. Build and test locally, then run `.venv\Scripts\python stage.py`. It prints a fresh local release folder containing app.yaml, the production requirements, server.py, gold.py, gold_queries.py and dist/. It performs no upload.
 2. After explicit deployment approval, record the existing private app's active deployment and source path. Verify its warehouse and Gold read grants against [runbook section 9](../docs/runbook.md). Use the staged directory as a separate workspace source path. Preserve the original app/ source and the app identity.
 3. Use the existing app's deployment workflow only after approval. Verify private access, the published snapshot, current counts, sample caveats, filters, link attribution and salary gates against the same published pointer. No schema, source, grant or job changes are needed.
 4. If any smoke test fails, use the previous deployment or redeploy the untouched Streamlit source to that same app. Check all five pages and the published pointer again. Local rollback only requires stopping v2 and starting the existing Streamlit app from app/.
@@ -97,6 +97,7 @@ app.yaml
 eslint.config.js
 fixtures.py
 gold.py
+gold_queries.py
 index.html
 package.json
 pnpm-lock.yaml

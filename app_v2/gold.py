@@ -1,23 +1,15 @@
-"""One read-only connection per batch of cache misses. Reuse the MVP's pure builders."""
+"""One read-only connection per batch of cache misses."""
 
 import json
 import os
-import sys
 from contextlib import ExitStack, contextmanager
-from pathlib import Path
 from threading import RLock
 
 from cachetools import TTLCache
 
-ROOT = Path(__file__).resolve().parent
-# Release staging includes just config.py and queries.py in legacy/.
-sys.path.insert(
-    0, str(ROOT / "legacy" if (ROOT / "legacy").exists() else ROOT.parent / "app")
-)
-import config
-import queries as q
+import gold_queries as q
 
-JOBS = config.T_JOB_EXPLORER
+JOBS = q.T_JOB_EXPLORER
 SORT = {
     "newest": "posted_at DESC",
     "oldest": "posted_at ASC",
@@ -25,7 +17,7 @@ SORT = {
     "company": "company_norm NULLS LAST",
 }
 DIMENSIONS = {k: v for k, v in q._EXPLORER_FILTER_COLUMNS.items() if k != "city"}
-_cache = TTLCache(maxsize=256, ttl=config.CACHE_TTL_SECONDS)
+_cache = TTLCache(maxsize=256, ttl=300)
 _lock = RLock()
 
 

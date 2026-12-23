@@ -1,7 +1,12 @@
 """API, isolation, Gold binding, and caching contracts. No network."""
 
+import os
 import re
+import shutil
+import subprocess
+import sys
 from contextlib import nullcontext
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
@@ -10,6 +15,29 @@ from fastapi.testclient import TestClient
 import fixtures
 import gold
 from server import Filters, clean_job, create_app
+
+
+def test_databricks_source_root_can_start(tmp_path):
+    source_root = Path(__file__).resolve().parents[1]
+    for filename in ("server.py", "gold.py", "gold_queries.py"):
+        shutil.copy2(source_root / filename, tmp_path)
+
+    env = {**os.environ, "DATABRICKS_APP_PORT": "8000", "SKILLSIGNAL_DEMO": "1"}
+    env.pop("PYTHONPATH", None)
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; import server; assert 'fixtures' not in sys.modules",
+        ],
+        check=False,
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 @pytest.fixture

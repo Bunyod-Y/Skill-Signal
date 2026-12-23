@@ -21,7 +21,11 @@ spec = importlib.util.spec_from_file_location(
     "legacy_tests", ROOT.parent / "tests/test_app_queries.py"
 )
 legacy = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(legacy)
+sys.path.insert(0, str(ROOT.parent / "app"))
+try:
+    spec.loader.exec_module(legacy)
+finally:
+    sys.path.remove(str(ROOT.parent / "app"))
 
 
 def prepare(spark):
